@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import app.forkluck.MainDispatcherTestCase
 import app.forkluck.awaitMatching
 import app.forkluck.core.data.fake.InMemoryRecipeRepository
-import app.forkluck.core.data.repository.RecipeRequest
+import app.forkluck.core.model.RecipeRequest
 import app.forkluck.core.data.repository.variantsOrNull
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
