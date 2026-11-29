@@ -38,6 +38,16 @@ val useRemoteRecipes = (
         ?: "false"
     ).toBooleanStrictOrNull() ?: false
 
+// Release workflows stamp these; local builds keep the defaults.
+val forkLuckVersionName = providers.gradleProperty("forkluck.versionName").orNull
+    ?: System.getenv("FORKLUCK_VERSION_NAME")
+    ?: "0.1.0"
+
+val forkLuckVersionCode = (
+    providers.gradleProperty("forkluck.versionCode").orNull
+        ?: System.getenv("FORKLUCK_VERSION_CODE")
+    )?.toIntOrNull() ?: 1
+
 android {
     namespace = "app.forkluck.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -46,8 +56,8 @@ android {
         applicationId = "app.forkluck"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = forkLuckVersionCode
+        versionName = forkLuckVersionName
 
         buildConfigField(
             "String",
@@ -108,4 +118,10 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.core)
+}
+
+// The signing script is ignored on purpose; apply it only when it exists locally.
+val releaseSigningScript = file("release-signing.gradle.kts")
+if (releaseSigningScript.isFile) {
+    apply(from = releaseSigningScript)
 }
