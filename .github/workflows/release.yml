@@ -148,6 +148,10 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          FORKLUCK_REMOTE_RECIPES: ${{ vars.FORKLUCK_REMOTE_RECIPES }}
         run: |
           ./gradlew :androidApp:assembleRelease \
             -Pforkluck.versionName="${{ steps.version.outputs.name }}" \
