@@ -97,7 +97,8 @@ runs the Android build, the shared tests and the unit tests on every pull reques
 ## Credits
 
 - Welcome illustration: **unDraw** by Katerina Limpitsouni (https://undraw.co), free for commercial
-  use. `animation.svg` is the original source; the app bundles a recolored copy in
-  `core/designsystem/src/commonMain/composeResources/drawable/welcome_hero.svg`.
+  use. `animation.svg` is the original source; the app ships a recolored copy at
+  `design/welcome_hero.recolored.svg`, generated into a Compose `ImageVector`
+  (`WelcomeHeroArtwork.kt`) because Compose Multiplatform's Android actual cannot decode SVG.
 - Fraunces and Inter are bundled under the SIL Open Font License; licences live in
   `core/designsystem/licenses/`.

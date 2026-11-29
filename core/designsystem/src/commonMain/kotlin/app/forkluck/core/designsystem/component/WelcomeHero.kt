@@ -22,15 +22,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import app.forkluck.core.designsystem.resources.Res
-import app.forkluck.core.designsystem.resources.welcome_hero
 import app.forkluck.core.designsystem.theme.ForkluckTheme
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 
 private const val HeroAspectRatio = 713.52567f / 614.00006f
 
@@ -94,7 +91,7 @@ fun WelcomeHero(
                 .clipToBounds(),
         ) {
             Image(
-                painter = painterResource(Res.drawable.welcome_hero),
+                imageVector = WelcomeHeroArtwork,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

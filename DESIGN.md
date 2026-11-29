@@ -215,7 +215,8 @@ centred 11px caption.
   `--accent-ochre` shape. The card fades/scales in over 220ms, the scene rises 24px over 768ms, and
   three hairline steam curls rise and fade; everything then rests. The serif title fades and rises
   12px after 360ms, and a 64px hairline draws under it. Play once, never loop, no gradient, no
-  photography.
+  photography. The illustration ships as a Compose `ImageVector`, not an SVG file: Compose
+  Multiplatform's Android actual throws on SVG decoding.
 - The household segmented control uses `controlHeight`, `--radius-inner` and a 0.5px hairline; the
   selected cell takes the same ink fill as a selected chip.
 - **Amendment to frame (f).** After the reveal's primary action, the same frame asks for the
