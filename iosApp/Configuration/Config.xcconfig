@@ -1,0 +1,15 @@
+#include? "Local.xcconfig"
+
+TEAM_ID=
+BUNDLE_ID=app.forkluck.Forkluck
+APP_NAME=Forkluck
+
+// Supabase credentials. Leave empty to keep the offline catalog.
+// Put real values in Local.xcconfig (gitignored).
+// xcconfig reads "//" as a comment, so write the scheme slash-escaped: https:/$()/project.supabase.co
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+FORKLUCK_REMOTE_RECIPES=NO
+
+// RevenueCat public SDK key for iOS. Put the real value in Local.xcconfig.
+REVENUECAT_API_KEY=
