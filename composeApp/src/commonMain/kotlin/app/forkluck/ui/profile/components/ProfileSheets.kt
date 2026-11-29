@@ -1,4 +1,4 @@
-package app.forkluck.ui.settings.components
+package app.forkluck.ui.profile.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -20,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,6 +81,79 @@ fun HouseholdSheet(
             labels = options.map { it.toString() },
             selectedIndex = options.indexOf(selected).coerceAtLeast(0),
             onSelect = { index -> onSelect(options[index]) },
+        )
+    }
+}
+
+@Composable
+fun CalorieCeilingSheet(
+    value: Int,
+    range: IntRange,
+    onChange: (Int) -> Unit,
+    onDone: () -> Unit,
+) {
+    CeilingSheet(
+        title = "CALORIE CEILING",
+        value = value,
+        unit = "kcal",
+        range = range,
+        onChange = onChange,
+        onDone = onDone,
+    )
+}
+
+@Composable
+fun TimeCeilingSheet(
+    value: Int,
+    range: IntRange,
+    onChange: (Int) -> Unit,
+    onDone: () -> Unit,
+) {
+    CeilingSheet(
+        title = "TIME CEILING",
+        value = value,
+        unit = "min",
+        range = range,
+        onChange = onChange,
+        onDone = onDone,
+    )
+}
+
+@Composable
+private fun CeilingSheet(
+    title: String,
+    value: Int,
+    unit: String,
+    range: IntRange,
+    onChange: (Int) -> Unit,
+    onDone: () -> Unit,
+) {
+    val colors = ForkluckTheme.colors
+
+    SettingsSheet(title = title, onDone = onDone) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = value.toString(),
+                style = ForkluckTheme.typography.value,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = " $unit",
+                style = ForkluckTheme.typography.meta,
+                color = colors.textMuted,
+            )
+        }
+
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(it.toInt()) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            modifier = Modifier.fillMaxWidth(),
+            colors = SliderDefaults.colors(
+                thumbColor = colors.textPrimary,
+                activeTrackColor = colors.textPrimary,
+                inactiveTrackColor = colors.border,
+            ),
         )
     }
 }

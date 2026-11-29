@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import app.forkluck.core.designsystem.component.WelcomeHero
 import app.forkluck.ui.onboarding.OnboardingFrame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,5 +42,7 @@ fun WelcomeScreen(
         onPrimary = onContinue,
         step = 0,
         modifier = modifier,
+        hero = { WelcomeHero() },
+        animateTitleIn = true,
     )
 }

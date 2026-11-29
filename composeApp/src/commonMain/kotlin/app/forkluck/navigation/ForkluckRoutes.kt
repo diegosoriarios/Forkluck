@@ -27,8 +27,13 @@ data object OnboardingHouseholdRoute : ForkluckRoute
 @Serializable
 data object OnboardingRevealRoute : ForkluckRoute
 
+/** The post-onboarding landing: one question, typed or spoken. */
 @Serializable
-data object DecideRoute : ForkluckRoute
+data object HomeRoute : ForkluckRoute
+
+/** "Here's tonight": the two-variant answer to [craving]. */
+@Serializable
+data class ResultsRoute(val craving: String) : ForkluckRoute
 
 @Serializable
 data class DetailRoute(val variantId: String) : ForkluckRoute
@@ -37,4 +42,4 @@ data class DetailRoute(val variantId: String) : ForkluckRoute
 data class CookRoute(val variantId: String) : ForkluckRoute
 
 @Serializable
-data object SettingsRoute : ForkluckRoute
+data object ProfileRoute : ForkluckRoute

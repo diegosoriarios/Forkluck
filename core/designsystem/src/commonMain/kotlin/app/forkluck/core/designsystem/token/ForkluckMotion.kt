@@ -12,6 +12,12 @@ import androidx.compose.runtime.Immutable
 data class ForkluckMotion(
     val durationModeMillis: Int = 220,
     val durationPressMillis: Int = 160,
+    /** Welcome hero scene reveal. The only motion longer than the mode transition. */
+    val durationHeroMillis: Int = 768,
+    /** Delay between the hero's card, scene and steam layers. */
+    val heroStaggerMillis: Int = 80,
+    /** Delay before the Welcome title starts revealing, measured from composition. */
+    val heroTitleDelayMillis: Int = 360,
     val easeOut: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f),
 ) {
     companion object {

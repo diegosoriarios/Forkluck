@@ -1,4 +1,4 @@
-package app.forkluck.ui.settings
+package app.forkluck.ui.profile
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -22,11 +23,15 @@ import app.forkluck.core.designsystem.component.ScreenScaffold
 import app.forkluck.core.designsystem.component.SettingsRow
 import app.forkluck.core.designsystem.theme.ForkluckTheme
 import app.forkluck.core.subscriptions.EntitlementState
+import app.forkluck.notifications.rememberNotificationPermissionController
 import app.forkluck.platform.rememberUrlOpener
-import app.forkluck.ui.settings.components.DietPreferencesSheet
-import app.forkluck.ui.settings.components.HouseholdSheet
-import app.forkluck.ui.settings.components.SignOutConfirmation
+import app.forkluck.ui.profile.components.CalorieCeilingSheet
+import app.forkluck.ui.profile.components.DietPreferencesSheet
+import app.forkluck.ui.profile.components.HouseholdSheet
+import app.forkluck.ui.profile.components.SignOutConfirmation
+import app.forkluck.ui.profile.components.TimeCeilingSheet
 import app.forkluck.ui.subscription.SubscriptionViewModel
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -35,25 +40,31 @@ private const val PrivacyPolicyUrl = "https://forkluck.app/privacy"
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsScreen(
+fun ProfileScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: ProfileViewModel = koinViewModel(),
     subscriptionViewModel: SubscriptionViewModel = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val subscription by subscriptionViewModel.state.collectAsStateWithLifecycle()
     val urlOpener = rememberUrlOpener()
+    val permissionController = rememberNotificationPermissionController()
+    val scope = rememberCoroutineScope()
 
     BackHandler(
         enabled = state.isSignOutConfirmationOpen ||
             state.isDietEditorOpen ||
-            state.isHouseholdEditorOpen,
+            state.isHouseholdEditorOpen ||
+            state.isCalorieEditorOpen ||
+            state.isTimeEditorOpen,
     ) {
         when {
             state.isSignOutConfirmationOpen -> viewModel.onSignOutCancelled()
             state.isDietEditorOpen -> viewModel.onCloseDietEditor()
             state.isHouseholdEditorOpen -> viewModel.onCloseHouseholdEditor()
+            state.isCalorieEditorOpen -> viewModel.onCloseCalorieEditor()
+            state.isTimeEditorOpen -> viewModel.onCloseTimeEditor()
         }
     }
 
@@ -85,7 +96,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.width(spacing.x3))
                 Text(
-                    text = "Settings",
+                    text = "Profile",
                     style = ForkluckTheme.typography.display,
                     color = colors.textPrimary,
                 )
@@ -104,6 +115,32 @@ fun SettingsScreen(
                 label = "Household size",
                 value = state.householdSize.toString(),
                 onClick = viewModel::onOpenHouseholdEditor,
+            )
+            HairlineDivider()
+            SettingsRow(
+                label = "Calorie ceiling",
+                value = "${state.maxCalories} kcal",
+                onClick = viewModel::onOpenCalorieEditor,
+            )
+            HairlineDivider()
+            SettingsRow(
+                label = "Time ceiling",
+                value = "${state.maxMinutes} min",
+                onClick = viewModel::onOpenTimeEditor,
+            )
+            HairlineDivider()
+            SettingsRow(
+                label = "Dinner nudge",
+                value = if (state.notificationsEnabled) "On" else "Off",
+                onClick = {
+                    if (state.notificationsEnabled) {
+                        viewModel.onNotificationsAnswered(false)
+                    } else {
+                        scope.launch {
+                            viewModel.onNotificationsAnswered(permissionController.requestPermission())
+                        }
+                    }
+                },
             )
 
             Spacer(Modifier.height(spacing.x6))
@@ -181,6 +218,24 @@ fun SettingsScreen(
                 options = state.householdOptions,
                 onSelect = viewModel::onSelectHousehold,
                 onDone = viewModel::onCloseHouseholdEditor,
+            )
+        }
+
+        if (state.isCalorieEditorOpen) {
+            CalorieCeilingSheet(
+                value = state.maxCalories,
+                range = state.calorieRange,
+                onChange = viewModel::onCalorieChange,
+                onDone = viewModel::onCloseCalorieEditor,
+            )
+        }
+
+        if (state.isTimeEditorOpen) {
+            TimeCeilingSheet(
+                value = state.maxMinutes,
+                range = state.minuteRange,
+                onChange = viewModel::onTimeChange,
+                onDone = viewModel::onCloseTimeEditor,
             )
         }
 

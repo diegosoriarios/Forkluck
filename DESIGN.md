@@ -88,6 +88,11 @@ Also produce the progress indicator used across a–e: 5 dots, 6px, current dot 
 
 ### 2. Decide + results — 3 states, one screen
 Query bar pinned at top, cards scroll beneath it. Never navigate away to see results.
+
+> **Implementation amendment.** The build ships two destinations: **Home** (the question plus the
+> fridge field, typed or spoken) and **"Here's tonight"** (the two cards, regenerate and paywall).
+> Submitting on Home opens Results; back returns to Home for another craving. The pinned query bar
+> and suggested pairs are gone, because the question is now its own screen.
 - Empty: query bar plus two suggested pairs as compact rows.
 - Loading: two skeleton cards at final dimensions. No spinner anywhere in the app.
 - Filled: pair header in serif ("lighter or faster"), two equal-width cards at --card-gap, delta strip in the gutter between them, "show me two more" pill with --accent-gradient below.
@@ -107,6 +112,10 @@ No navigation chrome in cook mode. Exit is a single hairline chevron.
 ### 5. Settings — 1 frame
 Grouped rows on --surface-decide: diet, allergies, household size, units, account, restore purchases. Hairline dividers, no cards.
 
+> **Implementation amendment.** This screen ships as **Profile**, reachable from Home. It edits
+> every onboarding answer — diet, household size, calorie ceiling, time ceiling and the dinner
+> nudge — so the questionnaire is first-run only.
+
 ### 6. Paywall — modal, 1 frame
 Overlays the results screen after the third free pair. The two cards must remain visible and dimmed behind it, and it must be dismissible. Do not draw it as a full screen.
 
@@ -118,7 +127,7 @@ Query bar, ingredient chip, variant tag, recipe card, delta strip, gradient pill
 - No pantry screen, no grocery list, no saved-recipes screen, no history screen. Those are post-launch.
 - No bottom tab bar. Five destinations do not need one; navigation is forward-only plus a settings leaf.
 - No glassmorphism, no drop shadows on cards, no gradients outside the single regeneration button.
-- No chatbot UI, no orb, no voice affordance. The AI is invisible.
+- No chatbot UI, no orb. The AI is invisible. Voice is one labelled "Speak" affordance on Home, backed by on-device speech recognition; it is not a conversational surface and appears nowhere else.
 - Two cards must be exactly equal in width and visual weight. Neither may read as the recommended one.
 
 ## Deliverables
@@ -196,7 +205,17 @@ centred 11px caption.
 | `progressDotSize` | 6px | the five progress dots on frames a–e |
 | dot gap | `--space-2` | between progress dots |
 | slider value | 28px / 32px, weight 500, Inter, tabular numerals | calorie and time ceilings |
+| `durationHeroMillis` | 768ms | Welcome illustration reveal |
+| `heroStaggerMillis` | 80ms | card → scene → steam |
+| `heroTitleDelayMillis` | 360ms | Welcome title reveal |
 
+- **Welcome hero.** Frame (a) carries a recolored unDraw illustration (Katerina Limpitsouni,
+  undraw.co) inside one `--radius-screen` card. It is duotone: ink for figures, `--border-hairline`
+  and `--surface-sheet` for furniture, `--text-secondary` for skin, and exactly one
+  `--accent-ochre` shape. The card fades/scales in over 220ms, the scene rises 24px over 768ms, and
+  three hairline steam curls rise and fade; everything then rests. The serif title fades and rises
+  12px after 360ms, and a 64px hairline draws under it. Play once, never loop, no gradient, no
+  photography.
 - The household segmented control uses `controlHeight`, `--radius-inner` and a 0.5px hairline; the
   selected cell takes the same ink fill as a selected chip.
 - **Amendment to frame (f).** After the reveal's primary action, the same frame asks for the
@@ -207,27 +226,34 @@ centred 11px caption.
 - Onboarding has no skip and no back chrome; it is forward-only and five dots wide, as the sheet
   specifies.
 
-### Decide additions
+### Home and Results additions
 
 | Token | Value | Used by |
 | --- | --- | --- |
 | `skeletonBarHeight` | 10px | the two loading skeleton cards |
 | gradient rim | `--space-1` (4px) | the gradient is a rim around an ink capsule; the label sits on ink at 12.7:1 |
-| `--radius-chip` | 999px | query bar is `--radius-inner`; suggestion rows are `--radius-inner`; chips stay pills |
+| `--radius-chip` | 999px | ingredient chips stay pills; the question field uses `--radius-inner` |
 
-- The pair header is the serif title "lighter or faster"; the delta strip is centred directly under
-  the pair, in the card-gap column, as tabular text ("+140 kcal · −10 min"), read from the faster
-  card relative to the lighter one.
-- The empty state keeps the query bar pinned and shows two suggested pairs as compact rows under a
-  "TRY ONE OF THESE" section label; tapping one loads it without a round trip.
-- The query bar carries the prompt "What are you eating tonight?" as its placeholder and its submit
-  affordance reads "Show me two". The fridge field sits directly beneath it, labelled "anything in
-  the fridge?", with an always-present "+ Add" chip that opens an inline field, not a screen.
+- **Home** is the post-onboarding landing: a "FORKLUCK" section label with a Profile text action, the
+  serif question "What do you want to eat today?", one supporting line, a bordered question field
+  with "Speak" (on-device speech) and "Show me two", then the fridge field.
+- The question field is the only place voice appears. "Speak" becomes "Listening…" and a second tap
+  stops; partial transcripts replace the field text. Denied or unavailable states explain themselves
+  inline instead of failing silently.
+- The fridge field keeps the "anything in the fridge?" label, chips and the inline "+ Add".
+- **Results** is "Here's tonight": a hairline back chevron, the serif title, the craving in the meta
+  type at `--text-secondary`, then the pair: the serif "lighter or faster" header, two equal cards
+  at `--card-gap`, the delta strip, and the single gradient "Show me two more" pill.
+- The delta strip is centred directly under the pair, in the card-gap column, as tabular text
+  ("+140 kcal · −10 min"), read from the faster card relative to the lighter one.
 - The regeneration pill is the only gradient in the app and always reads "Show me two more".
   Because cream on the raw gradient fails 4.5:1 on the ochre and pale stops, the gradient is a 4px
   rim around an ink capsule; the 100deg angle is approximated horizontally for a pill this wide.
 - Cards stay side by side at `--card-gap` at every width. DESIGN.md fixes equal visual weight, so no
   narrow-width stacking variant is shipped.
+- Onboarding answers and the completed flag are persisted as JSON over `SharedPreferences`
+  (Android) and `NSUserDefaults` (iOS), so the questionnaire is shown on first launch only; Profile
+  edits the same store later.
 
 ### Detail additions
 
@@ -278,15 +304,18 @@ centred 11px caption.
   last step exits directly because it is deliberate. The screen stays awake while cook mode is
   composed ("`KeepScreenOnEffect`").
 
-### Settings additions
+### Profile additions
 
-- Settings is one leaf frame on `--surface-decide`: the serif title, the hairline back chevron, and
-  four label groups — PREFERENCES, SUBSCRIPTION, ACCOUNT, ABOUT — separated by 0.5px hairlines. No
-  cards, no shadows, rows at the 48dp touch minimum.
+- Profile is one leaf frame on `--surface-decide`: the serif title "Profile", the hairline back
+  chevron, and four label groups — PREFERENCES, SUBSCRIPTION, ACCOUNT, ABOUT — separated by 0.5px
+  hairlines. No cards, no shadows, rows at the 48dp touch minimum.
 - Diet and allergies are one editable preference set (the domain model has a single enum), edited as
   chips inside a bottom-sheet modal. Household size uses the same sheet pattern with the segmented
-  control. Both write straight to `PreferencesRepository`, so onboarding and settings share one
-  source of truth. Sheets are dismissed by Done or the scrim; there is no drag handle.
+  control. Calorie and time ceilings reuse the onboarding sliders in a sheet (10 kcal and 5 min
+  steps). The dinner nudge asks for the notification permission when switched on.
+- Every row writes straight to `PreferencesRepository`, so onboarding and Profile share one source
+  of truth; that store is persistent, so answers survive process death and the questionnaire is
+  first-run only. Sheets are dismissed by Done or the scrim; there is no drag handle.
 - The **units** row from the mock is **omitted**: nothing converts units yet, so the control would
   change nothing. It returns with the portion scaler.
 - Subscription status, Manage subscription and Restore purchases are rows wired to
@@ -294,7 +323,7 @@ centred 11px caption.
   `UnavailablePurchaseService` (status Free, both actions report Unavailable with an inline note);
   Phase 10 swaps the service and this screen does not change.
 - Privacy policy opens the external browser; the URL is a build-time placeholder marked TODO in
-  `SettingsScreen.kt`.
+  `ProfileScreen.kt`.
 - Sign out asks once, then clears the local session. There is no account-deletion flow in this build;
   a marked TODO sits above the ACCOUNT group.
 - Version comes from the entry points (Android `BuildConfig.VERSION_NAME`, iOS
@@ -302,7 +331,7 @@ centred 11px caption.
 
 ### Paywall and Pro gating
 
-- Both paywalls are the same bottom-sheet modal over Decide: scrim over the results, cream card
+- Both paywalls are the same bottom-sheet modal over Results: scrim over the results, cream card
   rising from the bottom, cards still visible behind the dim. Dismissible by "Not now", the scrim,
   or the system back gesture. Never a full screen, never a new destination.
 - Soft paywall: raised once after the third successful explicit search. Hard paywall: raised when a

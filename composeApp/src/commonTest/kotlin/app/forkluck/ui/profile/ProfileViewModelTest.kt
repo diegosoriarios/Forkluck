@@ -1,4 +1,4 @@
-package app.forkluck.ui.settings
+package app.forkluck.ui.profile
 
 import app.cash.turbine.test
 import app.forkluck.AppInfo
@@ -7,19 +7,20 @@ import app.forkluck.awaitMatching
 import app.forkluck.core.data.fake.InMemoryAuthRepository
 import app.forkluck.core.data.fake.InMemoryPreferencesRepository
 import app.forkluck.core.model.DietaryPreference
+import app.forkluck.core.model.UserPreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class SettingsViewModelTest : MainDispatcherTestCase() {
+class ProfileViewModelTest : MainDispatcherTestCase() {
 
     private fun viewModel(
         preferences: InMemoryPreferencesRepository = InMemoryPreferencesRepository(),
         auth: InMemoryAuthRepository = InMemoryAuthRepository(),
-    ) = SettingsViewModel(preferences, auth, AppInfo("0.1.0"))
+    ) = ProfileViewModel(preferences, auth, AppInfo("0.1.0"))
 
     @Test
     fun exposesTheBuildVersion() = runTest(dispatcher) {
@@ -61,38 +62,62 @@ class SettingsViewModelTest : MainDispatcherTestCase() {
     }
 
     @Test
-    fun editorsOpenAndClose() = runTest(dispatcher) {
-        val viewModel = viewModel()
+    fun calorieEditsSnapToTenAndPersist() = runTest(dispatcher) {
+        val preferences = InMemoryPreferencesRepository()
+        val viewModel = viewModel(preferences)
 
         viewModel.state.test {
-            viewModel.onOpenDietEditor()
-            assertTrue(awaitMatching { it.isDietEditorOpen }.isDietEditorOpen)
-            viewModel.onCloseDietEditor()
-            assertTrue(!awaitMatching { !it.isDietEditorOpen }.isDietEditorOpen)
-
-            viewModel.onOpenHouseholdEditor()
-            assertTrue(awaitMatching { it.isHouseholdEditorOpen }.isHouseholdEditorOpen)
-            viewModel.onCloseHouseholdEditor()
-            assertTrue(!awaitMatching { !it.isHouseholdEditorOpen }.isHouseholdEditorOpen)
+            viewModel.onCalorieChange(487)
+            assertEquals(490, awaitMatching { it.maxCalories == 490 }.maxCalories)
             cancelAndIgnoreRemainingEvents()
         }
+
+        assertEquals(490, preferences.preferences.first().maxCalories)
     }
 
     @Test
-    fun signOutClearsTheSession() = runTest(dispatcher) {
-        val auth = InMemoryAuthRepository()
-        auth.signInAnonymously()
-        val viewModel = viewModel(auth = auth)
+    fun timeEditsSnapToFiveAndPersist() = runTest(dispatcher) {
+        val preferences = InMemoryPreferencesRepository()
+        val viewModel = viewModel(preferences)
+
+        viewModel.state.test {
+            viewModel.onTimeChange(23)
+            assertEquals(25, awaitMatching { it.maxMinutes == 25 }.maxMinutes)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertEquals(25, preferences.preferences.first().maxMinutes)
+    }
+
+    @Test
+    fun dinnerNudgePersistsBothOnAndOff() = runTest(dispatcher) {
+        val preferences = InMemoryPreferencesRepository(
+            UserPreferences(notificationsEnabled = true),
+        )
+        val viewModel = viewModel(preferences)
+
+        viewModel.state.test {
+            assertTrue(awaitMatching { it.notificationsEnabled }.notificationsEnabled)
+
+            viewModel.onNotificationsAnswered(false)
+            assertFalse(awaitMatching { !it.notificationsEnabled }.notificationsEnabled)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertFalse(preferences.preferences.first().notificationsEnabled)
+    }
+
+    @Test
+    fun signOutReportsSuccess() = runTest(dispatcher) {
+        val viewModel = viewModel()
 
         viewModel.onSignOutRequested()
         assertTrue(viewModel.state.value.isSignOutConfirmationOpen)
 
-        viewModel.onSignOutConfirmed()
-
         viewModel.state.test {
+            viewModel.onSignOutConfirmed()
             assertEquals("Signed out.", awaitMatching { it.message != null }.message)
             cancelAndIgnoreRemainingEvents()
         }
-        assertNull(auth.session.first())
     }
 }

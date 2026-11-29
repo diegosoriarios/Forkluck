@@ -4,6 +4,8 @@ import app.forkluck.core.data.config.ApiConfig
 import app.forkluck.core.data.fake.InMemoryAuthRepository
 import app.forkluck.core.data.fake.InMemoryPreferencesRepository
 import app.forkluck.core.data.fake.InMemoryRecipeRepository
+import app.forkluck.core.data.preferences.KeyValueStore
+import app.forkluck.core.data.preferences.PersistentPreferencesRepository
 import app.forkluck.core.data.remote.RemoteRecipeRepository
 import app.forkluck.core.data.remote.createRecipeHttpClient
 import app.forkluck.core.data.repository.AuthRepository
@@ -18,7 +20,10 @@ import org.koin.dsl.module
  * The remote repository only activates when the feature flag is on *and* credentials exist; a
  * misconfigured build silently keeps the offline catalog instead of failing.
  */
-fun dataModule(config: ApiConfig): Module = module {
+fun dataModule(
+    config: ApiConfig,
+    preferencesStore: KeyValueStore? = null,
+): Module = module {
 
     single { config }
 
@@ -34,7 +39,11 @@ fun dataModule(config: ApiConfig): Module = module {
         }
     }
 
-    single<PreferencesRepository> { InMemoryPreferencesRepository() }
+    single<PreferencesRepository> {
+        preferencesStore
+            ?.let { store -> PersistentPreferencesRepository(store) }
+            ?: InMemoryPreferencesRepository()
+    }
 
     single<AuthRepository> { InMemoryAuthRepository() }
 }

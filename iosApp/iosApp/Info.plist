@@ -20,6 +20,10 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Forkluck listens to the craving you say so you can search without typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Forkluck turns your spoken craving into text on this device.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Fraunces-Regular.ttf</string>

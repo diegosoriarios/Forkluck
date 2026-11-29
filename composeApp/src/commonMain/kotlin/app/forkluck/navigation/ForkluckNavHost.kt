@@ -13,15 +13,16 @@ import androidx.navigation.toRoute
 import app.forkluck.core.designsystem.theme.ForkluckTheme
 import app.forkluck.core.designsystem.token.ForkluckMode
 import app.forkluck.ui.cook.CookScreen
-import app.forkluck.ui.decide.DecideScreen
 import app.forkluck.ui.detail.DetailScreen
+import app.forkluck.ui.home.HomeScreen
 import app.forkluck.ui.onboarding.calorie.CalorieCeilingScreen
 import app.forkluck.ui.onboarding.diet.DietAllergiesScreen
 import app.forkluck.ui.onboarding.household.HouseholdSizeScreen
 import app.forkluck.ui.onboarding.reveal.RevealScreen
 import app.forkluck.ui.onboarding.time.TimeCeilingScreen
 import app.forkluck.ui.onboarding.welcome.WelcomeScreen
-import app.forkluck.ui.settings.SettingsScreen
+import app.forkluck.ui.profile.ProfileScreen
+import app.forkluck.ui.results.ResultsScreen
 
 /**
  * The whole navigation graph. Mode transitions use the DESIGN.md motion token (220ms, ease-out)
@@ -110,7 +111,7 @@ fun ForkluckNavHost(
             ModeTheme(ForkluckMode.Decide) {
                 RevealScreen(
                     onFinished = {
-                        navController.navigate(DecideRoute) {
+                        navController.navigate(HomeRoute) {
                             popUpTo(OnboardingWelcomeRoute) { inclusive = true }
                             launchSingleTop = true
                         }
@@ -119,14 +120,29 @@ fun ForkluckNavHost(
             }
         }
 
-        composable<DecideRoute> {
+        composable<HomeRoute> {
             ModeTheme(ForkluckMode.Decide) {
-                DecideScreen(
-                    onOpenSettings = {
-                        navController.navigate(SettingsRoute) {
+                HomeScreen(
+                    onOpenProfile = {
+                        navController.navigate(ProfileRoute) {
                             launchSingleTop = true
                         }
                     },
+                    onSearch = { craving ->
+                        navController.navigate(ResultsRoute(craving)) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+        }
+
+        composable<ResultsRoute> { entry ->
+            val route = entry.toRoute<ResultsRoute>()
+            ModeTheme(ForkluckMode.Decide) {
+                ResultsScreen(
+                    craving = route.craving,
+                    onBack = { navController.popBackStack() },
                     onOpenDetail = { variantId ->
                         navController.navigate(DetailRoute(variantId)) {
                             launchSingleTop = true
@@ -161,9 +177,9 @@ fun ForkluckNavHost(
             }
         }
 
-        composable<SettingsRoute> {
+        composable<ProfileRoute> {
             ModeTheme(ForkluckMode.Decide) {
-                SettingsScreen(
+                ProfileScreen(
                     onBack = { navController.popBackStack() },
                 )
             }

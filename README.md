@@ -13,7 +13,7 @@ Koin, Ktor, kotlinx.serialization, Supabase REST, and RevenueCat.
 | `:composeApp` | shared Compose UI, navigation, screens, view models |
 | `:core:designsystem` | tokens, three mode themes, shared components, bundled fonts |
 | `:core:model` | pure Kotlin domain models (no platform/framework imports) |
-| `:core:data` | repository interfaces, in-memory fakes, Ktor/Supabase implementation, DI |
+| `:core:data` | repository interfaces, in-memory fakes, persistent preference store, Ktor/Supabase implementation, DI |
 | `:core:subscriptions` | `PurchaseService` boundary, entitlement state, RevenueCat wrapper |
 | `:androidApp` | Android entry point, build config, debug-only design screen |
 | `iosApp` | SwiftUI host and Xcode project |
@@ -84,8 +84,20 @@ runs the Android build, the shared tests and the unit tests on every pull reques
 
 - iOS purchases are not wired: `:core:subscriptions` has an explicit iOS actual that reports the
   store as unavailable until the RevenueCat iOS SDK (CocoaPods) is added on macOS.
-- Preferences, the onboarding flag and the daily re-query counter are in memory until SQLDelight
-  persistence lands; they reset when the process dies.
-- No account deletion flow (marked TODO in Settings), no favourites, no grocery list, no history.
-- Recipe detail navigation carries the variant id; results survive because the Decide destination
-  stays on the back stack.
+- Onboarding answers and the completed flag persist (JSON over `SharedPreferences` /
+  `NSUserDefaults`), so the questionnaire is first-run only. Profile re-edits the same answers. The
+  free daily re-query counter is still in memory and resets when the process dies.
+- Voice input is on-device speech recognition (`SpeechRecognizer` on Android, `SFSpeechRecognizer`
+  on iOS). iOS needs a real device and the two usage descriptions in `Info.plist`; the simulator may
+  report speech as unavailable.
+- No account deletion flow (marked TODO in Profile), no favourites, no grocery list, no history.
+- Recipe detail navigation carries the variant id; Results stays on the back stack so the pair
+  survives returning from Detail or Cook.
+
+## Credits
+
+- Welcome illustration: **unDraw** by Katerina Limpitsouni (https://undraw.co), free for commercial
+  use. `animation.svg` is the original source; the app bundles a recolored copy in
+  `core/designsystem/src/commonMain/composeResources/drawable/welcome_hero.svg`.
+- Fraunces and Inter are bundled under the SIL Open Font License; licences live in
+  `core/designsystem/licenses/`.

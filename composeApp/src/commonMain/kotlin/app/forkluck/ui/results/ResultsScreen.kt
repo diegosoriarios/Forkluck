@@ -1,4 +1,4 @@
-package app.forkluck.ui.decide
+package app.forkluck.ui.results
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,11 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,31 +20,30 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.forkluck.core.designsystem.component.HairlineIconButton
 import app.forkluck.core.designsystem.component.ScreenScaffold
 import app.forkluck.core.designsystem.component.SecondaryButton
 import app.forkluck.core.designsystem.theme.ForkluckTheme
 import app.forkluck.ui.components.RecipeCardSkeleton
 import app.forkluck.ui.decide.components.DecideResults
-import app.forkluck.ui.decide.components.PantryField
-import app.forkluck.ui.decide.components.QueryBar
-import app.forkluck.ui.decide.components.SuggestionRow
 import app.forkluck.ui.subscription.SubscriptionViewModel
 import app.forkluck.ui.subscription.components.PaywallSheet
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
- * Decide and Results are one screen. The query bar and fridge field stay pinned; only the area
- * beneath them changes between suggestions, skeletons, the pair, and the explicit empty/error
- * states. The paywall is a modal over this screen and never replaces the pair.
+ * "Here's tonight": the two-variant answer to the question asked on Home. The paywall is a modal
+ * over the pair and never replaces it; back returns to Home so another craving can be asked.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun DecideScreen(
-    onOpenSettings: () -> Unit,
+fun ResultsScreen(
+    craving: String,
+    onBack: () -> Unit,
     onOpenDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DecideViewModel = koinViewModel(),
+    viewModel: ResultsViewModel = koinViewModel { parametersOf(craving) },
     subscriptionViewModel: SubscriptionViewModel = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,48 +67,32 @@ fun DecideScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "DECIDE",
-                    style = ForkluckTheme.typography.section,
-                    color = colors.textSecondary,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(
-                    onClick = onOpenSettings,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = colors.textSecondary,
-                        disabledContentColor = colors.actionDisabledContent,
-                    ),
+                HairlineIconButton(
+                    onClick = onBack,
+                    contentDescription = "Back",
                 ) {
                     Text(
-                        text = "Settings",
-                        style = ForkluckTheme.typography.button,
+                        text = "‹",
+                        style = ForkluckTheme.typography.title,
+                        color = colors.textPrimary,
                     )
                 }
+                Spacer(Modifier.width(spacing.x3))
+                Text(
+                    text = "Here's tonight",
+                    style = ForkluckTheme.typography.display,
+                    color = colors.textPrimary,
+                )
             }
 
             Spacer(Modifier.height(spacing.x2))
-
-            QueryBar(
-                value = state.query,
-                onValueChange = viewModel::onQueryChange,
-                onSubmit = viewModel::onSubmit,
-                submitEnabled = state.phase != DecidePhase.Loading,
+            Text(
+                text = state.craving,
+                style = ForkluckTheme.typography.meta,
+                color = colors.textSecondary,
             )
 
-            Spacer(Modifier.height(spacing.x3))
-
-            PantryField(
-                items = state.pantry,
-                isEditorOpen = state.isPantryEditorOpen,
-                draft = state.pantryDraft,
-                onDraftChange = viewModel::onPantryDraftChange,
-                onSubmit = viewModel::onPantrySubmit,
-                onOpen = viewModel::onOpenPantryEditor,
-                onRemove = viewModel::onRemovePantry,
-            )
-
-            Spacer(Modifier.height(spacing.x4))
+            Spacer(Modifier.height(spacing.x6))
 
             Column(
                 modifier = Modifier
@@ -119,14 +101,9 @@ fun DecideScreen(
                     .verticalScroll(rememberScrollState()),
             ) {
                 when (state.phase) {
-                    DecidePhase.Idle -> SuggestionsSection(
-                        suggestions = state.suggestions,
-                        onSelect = viewModel::onSelectSuggestion,
-                    )
+                    ResultsPhase.Loading -> LoadingPair()
 
-                    DecidePhase.Loading -> LoadingPair()
-
-                    DecidePhase.Results -> state.pair?.let { pair ->
+                    ResultsPhase.Results -> state.pair?.let { pair ->
                         DecideResults(
                             pair = pair,
                             onOpenDetail = onOpenDetail,
@@ -138,8 +115,8 @@ fun DecideScreen(
                         )
                     }
 
-                    DecidePhase.Empty,
-                    DecidePhase.Error -> MessageBlock(
+                    ResultsPhase.Empty,
+                    ResultsPhase.Error -> MessageBlock(
                         message = state.failureMessage ?: "Something came out wrong. Try again.",
                         onAction = viewModel::onTryAgain,
                     )
@@ -160,30 +137,6 @@ fun DecideScreen(
                 onDismiss = subscriptionViewModel::onPaywallDismissed,
             )
         }
-    }
-}
-
-@Composable
-private fun SuggestionsSection(
-    suggestions: List<DecideSuggestion>,
-    onSelect: (Int) -> Unit,
-) {
-    val colors = ForkluckTheme.colors
-    val spacing = ForkluckTheme.spacing
-
-    Text(
-        text = "TRY ONE OF THESE",
-        style = ForkluckTheme.typography.section,
-        color = colors.textSecondary,
-    )
-    Spacer(Modifier.height(spacing.x3))
-
-    suggestions.forEachIndexed { index, suggestion ->
-        SuggestionRow(
-            suggestion = suggestion,
-            onClick = { onSelect(index) },
-        )
-        Spacer(Modifier.height(spacing.x2))
     }
 }
 

@@ -7,6 +7,12 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "app.forkluck.core.designsystem.resources"
+    generateResClass = always
+}
+
 kotlin {
     android {
         namespace = "app.forkluck.core.designsystem"
@@ -33,6 +39,7 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.material3)
             api(libs.compose.ui)
+            implementation(compose.components.resources)
         }
 
         commonTest.dependencies {

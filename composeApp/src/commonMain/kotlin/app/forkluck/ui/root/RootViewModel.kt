@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 enum class StartDestination {
     Onboarding,
-    Decide,
+    Home,
 }
 
 sealed interface RootUiState {
@@ -36,7 +36,7 @@ class RootViewModel(
             val current = preferences.preferences.first()
             _state.value = RootUiState.Ready(
                 start = if (current.onboardingCompleted) {
-                    StartDestination.Decide
+                    StartDestination.Home
                 } else {
                     StartDestination.Onboarding
                 },

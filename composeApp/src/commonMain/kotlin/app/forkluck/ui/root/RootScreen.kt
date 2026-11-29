@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.forkluck.core.designsystem.theme.ForkluckTheme
-import app.forkluck.navigation.DecideRoute
 import app.forkluck.navigation.ForkluckNavHost
+import app.forkluck.navigation.HomeRoute
 import app.forkluck.navigation.OnboardingWelcomeRoute
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -22,7 +22,7 @@ fun ForkluckRoot(viewModel: RootViewModel = koinViewModel()) {
         is RootUiState.Ready -> ForkluckNavHost(
             startDestination = when (current.start) {
                 StartDestination.Onboarding -> OnboardingWelcomeRoute
-                StartDestination.Decide -> DecideRoute
+                StartDestination.Home -> HomeRoute
             },
         )
     }

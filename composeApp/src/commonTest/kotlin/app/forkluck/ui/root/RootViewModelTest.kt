@@ -23,14 +23,14 @@ class RootViewModelTest : MainDispatcherTestCase() {
     }
 
     @Test
-    fun startsAtDecideWhenOnboardingIsFinished() = runTest(dispatcher) {
+    fun startsAtHomeWhenOnboardingIsFinished() = runTest(dispatcher) {
         val viewModel = RootViewModel(
             InMemoryPreferencesRepository(UserPreferences(onboardingCompleted = true)),
         )
 
         viewModel.state.test {
             val ready = awaitMatching { it is RootUiState.Ready } as RootUiState.Ready
-            assertEquals(StartDestination.Decide, ready.start)
+            assertEquals(StartDestination.Home, ready.start)
             cancelAndIgnoreRemainingEvents()
         }
     }

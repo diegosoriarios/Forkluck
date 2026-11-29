@@ -7,6 +7,7 @@ import app.forkluck.core.designsystem.theme.ForkluckDecideTheme
 import app.forkluck.core.subscriptions.SubscriptionConfiguration
 import app.forkluck.core.subscriptions.subscriptionsModule
 import app.forkluck.di.appModule
+import app.forkluck.platform.rememberPreferencesStore
 import app.forkluck.ui.root.ForkluckRoot
 import org.koin.compose.KoinApplication
 
@@ -16,11 +17,13 @@ fun App(
     appVersion: String = "",
     revenueCatApiKey: String = "",
 ) {
+    val preferencesStore = rememberPreferencesStore()
+
     KoinApplication(
         application = {
             modules(
                 appModule(appVersion),
-                dataModule(apiConfig),
+                dataModule(apiConfig, preferencesStore),
                 subscriptionsModule(SubscriptionConfiguration(apiKey = revenueCatApiKey)),
             )
         },

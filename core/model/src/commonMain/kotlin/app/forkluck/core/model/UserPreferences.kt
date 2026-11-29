@@ -1,9 +1,12 @@
 package app.forkluck.core.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * Everything onboarding collects. Ranges mirror the DESIGN.md slider bounds; use [coerced] after
  * decoding persisted values so a bad stored value can never break a slider.
  */
+@Serializable
 data class UserPreferences(
     val onboardingCompleted: Boolean = false,
     val dietaryPreferences: Set<DietaryPreference> = emptySet(),
