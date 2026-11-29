@@ -35,6 +35,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":core:data"))
             implementation(project(":core:designsystem"))
+            implementation(project(":core:subscriptions"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
