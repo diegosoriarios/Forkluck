@@ -1,0 +1,22 @@
+*.iml
+.idea/
+.DS_Store
+
+.gradle/
+.kotlin/
+build/
+captures/
+local.properties
+
+# Signing and secrets are never committed
+secrets.properties
+iosApp/Configuration/Local.xcconfig
+keystore.properties
+*.jks
+*.keystore
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+**/.xcode.env.local
