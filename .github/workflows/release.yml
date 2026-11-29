@@ -130,13 +130,6 @@ jobs:
             exit 1
           fi
 
-      - name: Ensure the signing script is present
-        run: |
-          if [ ! -f androidApp/release-signing.gradle.kts ]; then
-            echo "::error::androidApp/release-signing.gradle.kts is missing. It is gitignored, so force-add it (git add -f androidApp/release-signing.gradle.kts) or the release APK will be unsigned."
-            exit 1
-          fi
-
       - name: Decode the release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}

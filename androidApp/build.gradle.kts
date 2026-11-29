@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -48,6 +49,25 @@ val forkLuckVersionCode = (
         ?: System.getenv("FORKLUCK_VERSION_CODE")
     )?.toIntOrNull() ?: 1
 
+// Release signing reads local.properties or the environment; no secret ever lives in the repo.
+val releaseKeystorePath = localProperties.getProperty("forkluck.keystore")
+    ?: System.getenv("RELEASE_KEYSTORE_FILE")
+val releaseStorePassword = localProperties.getProperty("forkluck.keystorePassword")
+    ?: System.getenv("RELEASE_KEYSTORE_PASSWORD")
+val releaseKeyAlias = localProperties.getProperty("forkluck.keyAlias")
+    ?: System.getenv("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = localProperties.getProperty("forkluck.keyPassword")
+    ?: System.getenv("RELEASE_KEY_PASSWORD")
+
+val releaseKeystoreFile: File? = releaseKeystorePath
+    ?.takeIf { it.isNotBlank() }
+    ?.let { path -> if (File(path).isAbsolute) File(path) else rootProject.file(path) }
+
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "app.forkluck.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -87,9 +107,25 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -118,10 +154,4 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.core)
-}
-
-// The signing script is ignored on purpose; apply it only when it exists locally.
-val releaseSigningScript = file("release-signing.gradle.kts")
-if (releaseSigningScript.isFile) {
-    apply(from = releaseSigningScript)
 }

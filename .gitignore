@@ -22,8 +22,6 @@ keystore.properties
 *.mobileprovision
 *.jks.b64
 *.keystore.b64
-# Local signing script (guarded when absent)
-androidApp/release-signing.gradle.kts
 signing/
 keystore/
 .env
