@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon ground: DESIGN.md surface-decide. Icon assets only, never UI. -->
+    <color name="ic_launcher_background">#F6F1E7</color>
+</resources>
